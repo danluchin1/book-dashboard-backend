@@ -7,6 +7,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 
 import pool from './config/db';
+import isAuthenticated from './middleware/authMiddleware';
 
 dotenv.config();
 
@@ -30,6 +31,16 @@ app.get('/db-test', async (req, res) => {
         console.error(err);
         res.status(500).send('Database connection failed!');
     }
+});
+
+app.get('/profile', isAuthenticated, (req, res) => {
+    const user = req.user;
+
+    res.json({
+        message: 'Welcome to your dashboard!',
+        uid: user?.uid,
+        email: user.email
+    });
 });
 
 const server = http.createServer(app);
